@@ -43,9 +43,9 @@ struct EntrySheet: View {
                                 .lineLimit(1)
                             if account.excludedFromTotal {
                                 Text("不计")
-                                    .font(.system(size: 8, weight: .medium))
+                                    .font(.system(size: 7, weight: .medium))
                                     .foregroundColor(.white)
-                                    .padding(.horizontal, 3)
+                                    .padding(.horizontal, 2)
                                     .padding(.vertical, 1)
                                     .background(Color.orange)
                                     .clipShape(RoundedRectangle(cornerRadius: 2, style: .continuous))
