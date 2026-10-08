@@ -1,0 +1,18 @@
+# 构建产物
+dist/
+*.ipa
+*.zip
+*.dSYM.zip
+build/
+DerivedData/
+
+# 脚本生成的临时文件
+scripts/__pycache__/
+*.pyc
+
+# macOS
+.DS_Store
+
+# Xcode 用户状态
+xcuserdata/
+*.xcuserstate
