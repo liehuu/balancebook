@@ -1,0 +1,34 @@
+import Foundation
+
+/// 某一天各账户的余额快照。一天一条，`balances` 存「账户ID -> 金额(分)」。
+struct BalanceEntry: Identifiable, Codable, Hashable {
+    var id: UUID
+    /// 日期唯一键，格式 yyyy-MM-dd
+    var dateKey: String
+    /// 账户ID -> 金额，单位：分（避免浮点误差）
+    var balances: [UUID: Int64]
+
+    init(id: UUID = UUID(), date: Date, balances: [UUID: Int64] = [:]) {
+        self.id = id
+        self.dateKey = Self.key(for: date)
+        self.balances = balances
+    }
+
+    /// Date -> "yyyy-MM-dd"
+    static func key(for date: Date) -> String {
+        let f = DateFormatter()
+        f.dateFormat = "yyyy-MM-dd"
+        f.locale = Locale(identifier: "en_US_POSIX")
+        f.timeZone = .current
+        return f.string(from: date)
+    }
+
+    /// "yyyy-MM-dd" -> Date（当天 0 点）
+    static func date(from key: String) -> Date? {
+        let f = DateFormatter()
+        f.dateFormat = "yyyy-MM-dd"
+        f.locale = Locale(identifier: "en_US_POSIX")
+        f.timeZone = .current
+        return f.date(from: key)
+    }
+}
