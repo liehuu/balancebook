@@ -13,11 +13,15 @@ struct AccountsManagerView: View {
                 ForEach(store.accounts.sorted(by: { $0.sortIndex < $1.sortIndex })) { account in
                     AccountEditRow(account: account)
                 }
+                .onMove(perform: move)
                 .onDelete(perform: delete)
             }
             .navigationTitle("账户管理")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
+                ToolbarItem(placement: .topBarLeading) {
+                    EditButton()
+                }
                 ToolbarItem(placement: .confirmationAction) {
                     Button {
                         showAdd = true
@@ -31,6 +35,10 @@ struct AccountsManagerView: View {
                     .environmentObject(store)
             }
         }
+    }
+
+    private func move(from source: IndexSet, to destination: Int) {
+        store.moveAccount(fromOffsets: source, toOffset: destination)
     }
 
     private func delete(at offsets: IndexSet) {

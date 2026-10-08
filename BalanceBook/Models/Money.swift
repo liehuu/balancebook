@@ -13,7 +13,7 @@ enum Money {
         return formatter.string(from: NSNumber(value: value)) ?? "0.00"
     }
 
-    /// 元(字符串) -> 分，容错处理非法输入与空串
+    /// 元(字符串) -> 分，容错处理非法输入与空串；支持负数（信用卡欠款）
     static func parseYuan(_ text: String) -> Int64 {
         let cleaned = text
             .replacingOccurrences(of: ",", with: "")

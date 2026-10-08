@@ -78,6 +78,18 @@ final class Store: ObservableObject {
         accounts.first { $0.id == id }
     }
 
+    /// 拖动重排账户顺序（source -> destination 语义与 SwiftUI .onMove 一致）
+    func moveAccount(fromOffsets source: IndexSet, toOffset destination: Int) {
+        var sorted = accounts.sorted(by: { $0.sortIndex < $1.sortIndex })
+        sorted.move(fromOffsets: source, toOffset: destination)
+        for (i, acc) in sorted.enumerated() {
+            if let idx = accounts.firstIndex(where: { $0.id == acc.id }) {
+                accounts[idx].sortIndex = i
+            }
+        }
+        save()
+    }
+
     // MARK: - 余额记录
 
     /// 获取某天的记录，不存在则新建（但不落盘，调用方修改后需 save）。
