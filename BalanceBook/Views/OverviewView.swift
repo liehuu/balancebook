@@ -115,12 +115,22 @@ struct OverviewView: View {
                 let last = points.last!.cents
                 let delta = last - first
 
+                // 近一年：距最新日期不超过 365 天（自然年近似）的点
+                let lastDate = points.last!.date
+                let yearAgo = Calendar.current.date(byAdding: .day, value: -365, to: lastDate) ?? lastDate
+                let recent = points.filter { $0.date >= yearAgo }
+                let recentAvg: Int64 = recent.isEmpty
+                    ? 0
+                    : Int64((Double(recent.reduce(0) { $0 + $1.cents }) / Double(recent.count)).rounded())
+
                 VStack(spacing: 0) {
                     statRow(label: "最高余额", value: Money.yuan(maxP?.cents ?? 0), valueColor: .primary, caption: maxP.map { shortDate($0.date) } ?? "")
                     Divider()
                     statRow(label: "最低余额", value: Money.yuan(minP?.cents ?? 0), valueColor: .primary, caption: minP.map { shortDate($0.date) } ?? "")
                     Divider()
                     statRow(label: "平均余额", value: Money.yuan(Int64(avg)), valueColor: .primary, caption: "\(points.count) 天均值")
+                    Divider()
+                    statRow(label: "近一年平均", value: Money.yuan(recentAvg), valueColor: .primary, caption: recent.isEmpty ? "近一年无记录" : "近一年 \(recent.count) 天均值")
                     Divider()
                     statRow(
                         label: "区间涨跌",
@@ -186,7 +196,7 @@ struct OverviewView: View {
 
     private func shortDate(_ date: Date) -> String {
         let f = DateFormatter()
-        f.dateFormat = "M/d"
+        f.dateFormat = "yyyy/M/d"
         f.locale = Locale(identifier: "zh_CN")
         return f.string(from: date)
     }
@@ -337,7 +347,7 @@ struct ChartWithAxis: View {
 
     private func shortDate(_ date: Date) -> String {
         let f = DateFormatter()
-        f.dateFormat = "yy/M/d"
+        f.dateFormat = "yyyy/M/d"
         f.locale = Locale(identifier: "zh_CN")
         return f.string(from: date)
     }
