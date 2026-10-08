@@ -10,6 +10,11 @@ struct HomeView: View {
     @State private var showOverviewSheet = false
     @State private var showExport = false
     @State private var exportURL: URL?
+    @State private var showImport = false
+    @State private var importAccounts: [Account] = []
+    @State private var importEntries: [BalanceEntry] = []
+    @State private var showImportConfirm = false
+    @State private var importError = false
 
     private var todayEntry: BalanceEntry {
         store.entry(on: selectedDate)
@@ -48,6 +53,11 @@ struct HomeView: View {
                 }
                 ToolbarItemGroup(placement: .topBarTrailing) {
                     Button {
+                        importData()
+                    } label: {
+                        Image(systemName: "square.and.arrow.down")
+                    }
+                    Button {
                         exportData()
                     } label: {
                         Image(systemName: "square.and.arrow.up")
@@ -81,6 +91,18 @@ struct HomeView: View {
                 if let url = exportURL {
                     ShareSheet(items: [url])
                 }
+            }
+            .sheet(isPresented: $showImport) {
+                DocumentPicker(onPick: handleImportedFile)
+            }
+            .sheet(isPresented: $showImportConfirm) {
+                ImportConfirmSheet(accounts: importAccounts, entries: importEntries)
+                    .environmentObject(store)
+            }
+            .alert("导入失败", isPresented: $importError) {
+                Button("好", role: .cancel) {}
+            } message: {
+                Text("文件格式无法识别，请选择本应用导出的备份文件。")
             }
         }
     }
@@ -167,19 +189,40 @@ struct HomeView: View {
         .buttonStyle(.borderedProminent)
     }
 
-    // MARK: - 导出
+    // MARK: - 导出 / 导入
 
     private func exportData() {
-        let text = store.exportText()
+        guard let data = store.backupData() else { return }
+        let timeFmt = DateFormatter()
+        timeFmt.dateFormat = "yyyyMMdd-HHmmss"
+        let stamp = timeFmt.string(from: Date())
         let url = FileManager.default.temporaryDirectory
-            .appendingPathComponent("balancebook-export.txt")
+            .appendingPathComponent("余额记账备份-\(stamp).json")
         do {
-            try text.write(to: url, atomically: true, encoding: .utf8)
+            try data.write(to: url, options: .atomic)
             exportURL = url
             showExport = true
         } catch {
-            // 导出失败时静默忽略，避免崩溃
+            // 忽略
         }
+    }
+
+    private func importData() {
+        showImport = true
+    }
+
+    private func handleImportedFile(_ url: URL) {
+        _ = url.startAccessingSecurityScopedResource()
+        defer { url.stopAccessingSecurityScopedResource() }
+
+        guard let data = try? Data(contentsOf: url),
+              let preview = store.previewBackup(from: data) else {
+            importError = true
+            return
+        }
+        importAccounts = preview.accounts
+        importEntries = preview.entries
+        showImportConfirm = true
     }
 }
 

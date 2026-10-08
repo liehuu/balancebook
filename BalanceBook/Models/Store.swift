@@ -254,6 +254,33 @@ final class Store: ObservableObject {
 
         return lines.joined(separator: "\n")
     }
+
+    // MARK: - 备份与恢复（JSON）
+
+    /// 导出完整备份（含账户元数据与全部余额记录）
+    func backupData() -> Data? {
+        let backup = Backup(accounts: accounts, entries: entries)
+        return try? JSONEncoder().encode(backup)
+    }
+
+    /// 解析备份：返回解析出的账户与记录（不落盘，用于导入前预览）
+    func previewBackup(from data: Data) -> (accounts: [Account], entries: [BalanceEntry])? {
+        guard let backup = try? JSONDecoder().decode(Backup.self, from: data) else { return nil }
+        return (backup.accounts, backup.entries)
+    }
+
+    /// 用给定数据整体覆盖当前数据
+    func restore(accounts: [Account], entries: [BalanceEntry]) {
+        self.accounts = accounts
+        self.entries = entries
+        save()
+    }
+}
+
+// MARK: - 备份容器
+struct Backup: Codable {
+    var accounts: [Account]
+    var entries: [BalanceEntry]
 }
 
 // MARK: - 颜色工具
