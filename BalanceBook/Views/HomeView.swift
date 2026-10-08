@@ -25,7 +25,6 @@ struct HomeView: View {
                 VStack(spacing: 8) {
                     datePicker
                     totalCard
-                    overviewCard
                     accountList
                     entryButton
                 }
@@ -143,30 +142,6 @@ struct HomeView: View {
         .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
     }
 
-    private var overviewCard: some View {
-        Button {
-            showOverviewSheet = true
-        } label: {
-            HStack {
-                Image(systemName: "chart.bar.xaxis")
-                    .font(.footnote)
-                    .foregroundColor(.accentColor)
-                Text("每日余额总览")
-                    .font(.footnote.weight(.medium))
-                    .foregroundColor(.primary)
-                Spacer()
-                Image(systemName: "chevron.right")
-                    .font(.caption2)
-                    .foregroundColor(.secondary)
-            }
-            .padding(.vertical, 10)
-            .padding(.horizontal, 12)
-            .background(Color(.secondarySystemGroupedBackground))
-            .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
-        }
-        .buttonStyle(.plain)
-    }
-
     private var accountList: some View {
         VStack(spacing: 6) {
             ForEach(store.accounts.sorted(by: { $0.sortIndex < $1.sortIndex })) { account in
@@ -226,20 +201,21 @@ struct AccountRow: View {
             Text(account.name)
                 .font(.body)
                 .lineLimit(1)
+                .truncationMode(.tail)
+                .frame(maxWidth: .infinity, alignment: .leading)
+            Spacer(minLength: 8)
             if account.excludedFromTotal {
-                Text("不计汇总")
-                    .font(.caption2)
-                    .padding(.horizontal, 5)
-                    .padding(.vertical, 1)
-                    .background(Color.orange.opacity(0.15))
+                Image(systemName: "minus.circle")
+                    .font(.caption)
                     .foregroundColor(.orange)
-                    .clipShape(Capsule())
+                    .accessibilityLabel("不计汇总")
             }
-            Spacer()
             Text(cents == nil ? "—" : "¥ \(Money.yuan(cents!))")
                 .font(.system(.subheadline, design: .rounded))
                 .monospacedDigit()
                 .foregroundColor(.primary)
+                .lineLimit(1)
+                .fixedSize()
         }
         .padding(.vertical, 10)
         .padding(.horizontal, 12)
