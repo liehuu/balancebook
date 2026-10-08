@@ -205,9 +205,13 @@ struct AccountRow: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
             Spacer(minLength: 8)
             if account.excludedFromTotal {
-                Image(systemName: "minus.circle")
-                    .font(.caption)
-                    .foregroundColor(.orange)
+                Text("不计")
+                    .font(.system(size: 9, weight: .medium))
+                    .foregroundColor(.white)
+                    .padding(.horizontal, 4)
+                    .padding(.vertical, 1)
+                    .background(Color.orange)
+                    .clipShape(RoundedRectangle(cornerRadius: 3, style: .continuous))
                     .accessibilityLabel("不计汇总")
             }
             Text(cents == nil ? "—" : "¥ \(Money.yuan(cents!))")
