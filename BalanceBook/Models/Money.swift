@@ -23,4 +23,13 @@ enum Money {
         guard !cleaned.isEmpty, let value = Double(cleaned) else { return 0 }
         return Int64((value * 100).rounded())
     }
+
+    /// 分 -> 短金额字符串：≥1 万用「xx.x万」，否则正常元格式（用于图轴/徽标等空间紧凑处）
+    static func shortYuan(_ cents: Int64) -> String {
+        let yuan = Double(cents) / 100.0
+        if abs(yuan) >= 10000 {
+            return String(format: "%.1f万", yuan / 10000.0)
+        }
+        return yuan(cents)
+    }
 }
