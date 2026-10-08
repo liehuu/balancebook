@@ -16,6 +16,7 @@ struct HomeView: View {
     @State private var importEntries: [BalanceEntry] = []
     @State private var showImportConfirm = false
     @State private var importError = false
+    @AppStorage("showOnlyAccountsWithBalance") private var onlyWithBalance = false
 
     private var todayEntry: BalanceEntry {
         store.entry(on: selectedDate)
@@ -31,6 +32,7 @@ struct HomeView: View {
                 VStack(spacing: 8) {
                     datePicker
                     totalCard
+                    filterToggle
                     accountList
                     entryButton
                 }
@@ -170,15 +172,40 @@ struct HomeView: View {
         .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
     }
 
+    private var filterToggle: some View {
+        HStack {
+            Toggle(isOn: $onlyWithBalance) {
+                Text("仅显示有余额的账户")
+                    .font(.footnote)
+                    .foregroundColor(.secondary)
+            }
+            .toggleStyle(.switch)
+            .tint(.accentColor)
+        }
+        .padding(.horizontal, 4)
+    }
+
     private var accountList: some View {
-        VStack(spacing: 6) {
-            ForEach(store.accounts.sorted(by: { $0.sortIndex < $1.sortIndex })) { account in
-                Button {
-                    showEntrySheet = true
-                } label: {
-                    AccountRow(account: account, cents: todayEntry.balances[account.id])
+        let sorted = store.accounts.sorted(by: { $0.sortIndex < $1.sortIndex })
+        let shown = onlyWithBalance
+            ? sorted.filter { todayEntry.balances[$0.id] != nil }
+            : sorted
+        return VStack(spacing: 6) {
+            if shown.isEmpty {
+                Text(onlyWithBalance ? "当天暂无余额记录" : "暂无账户")
+                    .font(.footnote)
+                    .foregroundColor(.secondary)
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, 20)
+            } else {
+                ForEach(shown) { account in
+                    Button {
+                        showEntrySheet = true
+                    } label: {
+                        AccountRow(account: account, cents: todayEntry.balances[account.id])
+                    }
+                    .buttonStyle(.plain)
                 }
-                .buttonStyle(.plain)
             }
         }
     }
