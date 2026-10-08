@@ -51,9 +51,9 @@ struct EntrySheet: View {
                         Text("合计")
                             .font(.headline)
                         Spacer()
-                        Text("¥ \(Money.yuan(totalCents))")
-                            .font(.system(.title3, weight: .bold, design: .rounded))
-                            .monospacedDigit()
+Text("¥ \(Money.yuan(totalCents))")
+                                .font(.system(size: 20, weight: .bold, design: .rounded))
+                                .monospacedDigit()
                     }
                 }
             }
