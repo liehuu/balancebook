@@ -42,9 +42,11 @@ struct EntrySheet: View {
                             Text(account.name)
                                 .lineLimit(1)
                             if account.excludedFromTotal {
-                                Text("不计")
+                                Text("不计\n汇总")
                                     .font(.system(size: 7, weight: .medium))
                                     .foregroundColor(.white)
+                                    .multilineTextAlignment(.center)
+                                    .lineSpacing(0)
                                     .padding(.horizontal, 2)
                                     .padding(.vertical, 1)
                                     .background(Color.orange)

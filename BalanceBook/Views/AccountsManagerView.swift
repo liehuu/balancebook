@@ -70,9 +70,11 @@ struct AccountRowView: View {
                 .overlay(Text(String(account.name.prefix(1))).font(.caption).foregroundColor(.white))
             Text(account.name)
             if account.excludedFromTotal {
-                Text("不计")
+                Text("不计\n汇总")
                     .font(.system(size: 7, weight: .medium))
                     .foregroundColor(.white)
+                    .multilineTextAlignment(.center)
+                    .lineSpacing(0)
                     .padding(.horizontal, 2)
                     .padding(.vertical, 1)
                     .background(Color.orange)
