@@ -70,13 +70,14 @@ struct AccountRowView: View {
                 .overlay(Text(String(account.name.prefix(1))).font(.caption).foregroundColor(.white))
             Text(account.name)
             if account.excludedFromTotal {
-                Text("不计汇总")
-                    .font(.caption2)
-                    .padding(.horizontal, 6)
-                    .padding(.vertical, 2)
-                    .background(Color.orange.opacity(0.15))
-                    .foregroundColor(.orange)
-                    .clipShape(Capsule())
+                Text("不计")
+                    .font(.system(size: 9, weight: .medium))
+                    .foregroundColor(.white)
+                    .padding(.horizontal, 4)
+                    .padding(.vertical, 1)
+                    .background(Color.orange)
+                    .clipShape(RoundedRectangle(cornerRadius: 3, style: .continuous))
+                    .accessibilityLabel("不计汇总")
             }
         }
     }
@@ -122,9 +123,9 @@ struct EditAccountView: View {
                     .padding(.vertical, 6)
                 }
                 Section {
-                    Toggle("不参与汇总", isOn: $excluded)
+                    Toggle("不计汇总", isOn: $excluded)
                 } footer: {
-                    Text("开启后，该账户余额照常记录与显示，但不计入首页/总览/导出的合计金额。")
+                    Text("余额照常记录，但不计入合计金额")
                 }
             }
             .navigationTitle("编辑账户")
@@ -181,9 +182,9 @@ struct AddAccountView: View {
                     .padding(.vertical, 6)
                 }
                 Section {
-                    Toggle("不参与汇总", isOn: $excluded)
+                    Toggle("不计汇总", isOn: $excluded)
                 } footer: {
-                    Text("开启后，该账户余额照常记录与显示，但不计入合计。")
+                    Text("余额照常记录，但不计入合计金额")
                 }
             }
             .navigationTitle("新增账户")
