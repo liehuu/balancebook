@@ -10,6 +10,7 @@ struct HomeView: View {
     @State private var showOverviewSheet = false
     @State private var showExport = false
     @State private var exportURL: URL?
+    @State private var showExportMenu = false
     @State private var showImport = false
     @State private var importAccounts: [Account] = []
     @State private var importEntries: [BalanceEntry] = []
@@ -58,7 +59,7 @@ struct HomeView: View {
                         Image(systemName: "square.and.arrow.down")
                     }
                     Button {
-                        exportData()
+                        showExportMenu = true
                     } label: {
                         Image(systemName: "square.and.arrow.up")
                     }
@@ -103,6 +104,11 @@ struct HomeView: View {
                 Button("好", role: .cancel) {}
             } message: {
                 Text("文件格式无法识别，请选择本应用导出的备份文件。")
+            }
+            .confirmationDialog("选择导出格式", isPresented: $showExportMenu, titleVisibility: .visible) {
+                Button("导出报表（TXT，可阅读）") { exportTxt() }
+                Button("导出备份（JSON，可导入恢复）") { exportData() }
+                Button("取消", role: .cancel) {}
             }
         }
     }
@@ -190,6 +196,22 @@ struct HomeView: View {
     }
 
     // MARK: - 导出 / 导入
+
+    private func exportTxt() {
+        let text = store.exportText()
+        let timeFmt = DateFormatter()
+        timeFmt.dateFormat = "yyyyMMdd-HHmmss"
+        let stamp = timeFmt.string(from: Date())
+        let url = FileManager.default.temporaryDirectory
+            .appendingPathComponent("余额记账报表-\(stamp).txt")
+        do {
+            try text.write(to: url, atomically: true, encoding: .utf8)
+            exportURL = url
+            showExport = true
+        } catch {
+            // 忽略
+        }
+    }
 
     private func exportData() {
         guard let data = store.backupData() else { return }
