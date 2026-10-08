@@ -173,7 +173,7 @@ struct HomeView: View {
     }
 
     private var accountList: some View {
-        VStack(spacing: 12) {
+        VStack(spacing: 8) {
             ForEach(store.accounts.sorted(by: { $0.sortIndex < $1.sortIndex })) { account in
                 Button {
                     showEntrySheet = true
@@ -260,7 +260,7 @@ struct AccountRow: View {
                 .monospacedDigit()
                 .foregroundColor(.primary)
         }
-        .padding(14)
+        .padding(10)
         .background(Color(.secondarySystemGroupedBackground))
         .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
     }
