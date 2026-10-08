@@ -22,18 +22,18 @@ struct HomeView: View {
     var body: some View {
         NavigationStack {
             ScrollView {
-                VStack(spacing: 16) {
+                VStack(spacing: 8) {
                     datePicker
                     totalCard
                     overviewCard
                     accountList
                     entryButton
                 }
-                .padding(.horizontal, 16)
-                .padding(.bottom, 24)
+                .padding(.horizontal, 12)
+                .padding(.bottom, 12)
             }
             .background(Color(.systemGroupedBackground))
-            .navigationTitle("余额记账")
+            .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItemGroup(placement: .topBarLeading) {
                     Button {
@@ -89,65 +89,58 @@ struct HomeView: View {
     // MARK: - 子视图
 
     private var datePicker: some View {
-        HStack(spacing: 12) {
+        HStack(spacing: 10) {
             Button {
                 selectedDate = Calendar.current.date(byAdding: .day, value: -1, to: selectedDate) ?? selectedDate
             } label: {
                 Image(systemName: "chevron.left")
-                    .font(.headline)
+                    .font(.subheadline)
                     .foregroundColor(.accentColor)
-                    .frame(width: 36, height: 36)
+                    .frame(width: 30, height: 30)
                     .background(Color(.secondarySystemBackground))
                     .clipShape(Circle())
             }
             Spacer()
-            VStack(spacing: 2) {
-                DatePicker("", selection: $selectedDate, displayedComponents: .date)
-                    .labelsHidden()
-                Text(relativeLabel(for: selectedDate))
-                    .font(.caption)
-                    .foregroundColor(.secondary)
-            }
+            DatePicker("", selection: $selectedDate, displayedComponents: .date)
+                .labelsHidden()
+                .scaleEffect(0.9)
             Spacer()
             Button {
                 selectedDate = Calendar.current.date(byAdding: .day, value: 1, to: selectedDate) ?? selectedDate
             } label: {
                 Image(systemName: "chevron.right")
-                    .font(.headline)
+                    .font(.subheadline)
                     .foregroundColor(.accentColor)
-                    .frame(width: 36, height: 36)
+                    .frame(width: 30, height: 30)
                     .background(Color(.secondarySystemBackground))
                     .clipShape(Circle())
             }
         }
-        .padding(.horizontal, 16)
-        .padding(.vertical, 10)
+        .padding(.horizontal, 12)
+        .padding(.vertical, 6)
         .background(Color(.secondarySystemGroupedBackground))
-        .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
+        .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
     }
 
     private var totalCard: some View {
-        VStack(spacing: 8) {
-            Text("总余额")
-                .font(.subheadline)
-                .foregroundColor(.secondary)
+        VStack(spacing: 0) {
             Text("¥ \(Money.yuan(totalCents))")
-                .font(.system(size: 40, weight: .bold, design: .rounded))
+                .font(.system(size: 34, weight: .bold, design: .rounded))
                 .monospacedDigit()
                 .foregroundColor(.primary)
-            Text("已录入 \(todayEntry.balances.count)/\(store.accounts.count) 个账户")
-                .font(.caption)
+            Text("总余额")
+                .font(.caption2)
                 .foregroundColor(.secondary)
         }
         .frame(maxWidth: .infinity)
-        .padding(.vertical, 28)
+        .padding(.vertical, 12)
         .background(
             LinearGradient(
                 colors: [Color.accentColor.opacity(0.15), Color.accentColor.opacity(0.05)],
                 startPoint: .topLeading, endPoint: .bottomTrailing
             )
         )
-        .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
+        .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
     }
 
     private var overviewCard: some View {
@@ -156,24 +149,26 @@ struct HomeView: View {
         } label: {
             HStack {
                 Image(systemName: "chart.bar.xaxis")
+                    .font(.footnote)
                     .foregroundColor(.accentColor)
                 Text("每日余额总览")
-                    .font(.body.weight(.medium))
+                    .font(.footnote.weight(.medium))
                     .foregroundColor(.primary)
                 Spacer()
                 Image(systemName: "chevron.right")
-                    .font(.footnote)
+                    .font(.caption2)
                     .foregroundColor(.secondary)
             }
-            .padding(14)
+            .padding(.vertical, 10)
+            .padding(.horizontal, 12)
             .background(Color(.secondarySystemGroupedBackground))
-            .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
+            .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
         }
         .buttonStyle(.plain)
     }
 
     private var accountList: some View {
-        VStack(spacing: 8) {
+        VStack(spacing: 6) {
             ForEach(store.accounts.sorted(by: { $0.sortIndex < $1.sortIndex })) { account in
                 Button {
                     showEntrySheet = true
@@ -211,57 +206,44 @@ struct HomeView: View {
             // 导出失败时静默忽略，避免崩溃
         }
     }
-
-    private func relativeLabel(for date: Date) -> String {
-        let cal = Calendar.current
-        if cal.isDateInToday(date) { return "今天" }
-        if cal.isDateInYesterday(date) { return "昨天" }
-        if cal.isDateInTomorrow(date) { return "明天" }
-        return ""
-    }
 }
 
-/// 单个账户卡片
+/// 单个账户卡片（紧凑单行）
 struct AccountRow: View {
     let account: Account
     let cents: Int64?
 
     var body: some View {
-        HStack(spacing: 12) {
+        HStack(spacing: 10) {
             Circle()
                 .fill(Color(hex: account.colorHex).opacity(0.18))
-                .frame(width: 42, height: 42)
+                .frame(width: 30, height: 30)
                 .overlay(
                     Text(String(account.name.prefix(1)))
-                        .font(.headline)
+                        .font(.footnote.weight(.medium))
                         .foregroundColor(Color(hex: account.colorHex))
                 )
-            VStack(alignment: .leading, spacing: 3) {
-                HStack(spacing: 6) {
-                    Text(account.name)
-                        .font(.body.weight(.medium))
-                    if account.excludedFromTotal {
-                        Text("不计汇总")
-                            .font(.caption2)
-                            .padding(.horizontal, 6)
-                            .padding(.vertical, 2)
-                            .background(Color.orange.opacity(0.15))
-                            .foregroundColor(.orange)
-                            .clipShape(Capsule())
-                    }
-                }
-                Text(cents == nil ? "点击录入" : "已录入")
-                    .font(.caption)
-                    .foregroundColor(cents == nil ? .secondary : .green)
+            Text(account.name)
+                .font(.body)
+                .lineLimit(1)
+            if account.excludedFromTotal {
+                Text("不计汇总")
+                    .font(.caption2)
+                    .padding(.horizontal, 5)
+                    .padding(.vertical, 1)
+                    .background(Color.orange.opacity(0.15))
+                    .foregroundColor(.orange)
+                    .clipShape(Capsule())
             }
             Spacer()
             Text(cents == nil ? "—" : "¥ \(Money.yuan(cents!))")
-                .font(.system(.headline, design: .rounded))
+                .font(.system(.subheadline, design: .rounded))
                 .monospacedDigit()
                 .foregroundColor(.primary)
         }
-        .padding(10)
+        .padding(.vertical, 10)
+        .padding(.horizontal, 12)
         .background(Color(.secondarySystemGroupedBackground))
-        .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
+        .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
     }
 }

@@ -32,6 +32,11 @@ struct HistoryView: View {
                         dismiss()
                     }
                     .swipeActions(edge: .trailing, allowsFullSwipe: false) {
+                        Button(role: .destructive) {
+                            store.deleteEntry(on: date)
+                        } label: {
+                            Label("删除", systemImage: "trash")
+                        }
                         Button {
                             copySource = date
                         } label: {
@@ -40,7 +45,6 @@ struct HistoryView: View {
                         .tint(.blue)
                     }
                 }
-                .onDelete(perform: delete)
             }
             .navigationTitle("历史记录")
             .navigationBarTitleDisplayMode(.inline)
@@ -58,13 +62,6 @@ struct HistoryView: View {
                         .environmentObject(store)
                 }
             }
-        }
-    }
-
-    private func delete(at offsets: IndexSet) {
-        let dates = store.recordedDates()
-        for idx in offsets {
-            store.deleteEntry(on: dates[idx])
         }
     }
 
