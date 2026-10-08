@@ -123,41 +123,44 @@ struct TrendChart: View {
     let points: [DayPoint]
 
     var body: some View {
+        GeometryReader { geo in
+            chartContent(in: geo.size)
+        }
+    }
+
+    private func chartContent(in size: CGSize) -> some View {
+        let w = size.width
+        let h = size.height
+        let n = points.count
+        let pad: Double = 12
         let minV = Double(points.map(\.cents).min() ?? 0)
         let maxV = Double(points.map(\.cents).max() ?? 1)
         let range = max(maxV - minV, 1)
 
-        GeometryReader { geo in
-            let w = geo.size.width
-            let h = geo.size.height
-            let n = points.count
-            let pad: Double = 12
+        func xPos(_ i: Int) -> Double {
+            n == 1 ? w / 2 : (w - pad * 2) * Double(i) / Double(n - 1) + pad
+        }
+        func yPos(_ cents: Int64) -> Double {
+            h - pad - (Double(cents) - minV) / range * (h - pad * 2)
+        }
 
-            func xPos(_ i: Int) -> Double {
-                n == 1 ? w / 2 : (w - pad * 2) * Double(i) / Double(n - 1) + pad
-            }
-            func yPos(_ cents: Int64) -> Double {
-                h - pad - (Double(cents) - minV) / range * (h - pad * 2)
-            }
-
-            ZStack {
-                Path { path in
-                    for i in 0..<n {
-                        let pt = CGPoint(x: xPos(i), y: yPos(points[i].cents))
-                        if i == 0 { path.move(to: pt) } else { path.addLine(to: pt) }
-                    }
+        return ZStack {
+            Path { path in
+                for i in 0..<n {
+                    let pt = CGPoint(x: xPos(i), y: yPos(points[i].cents))
+                    if i == 0 { path.move(to: pt) } else { path.addLine(to: pt) }
                 }
-                .stroke(
-                    Color.accentColor,
-                    style: StrokeStyle(lineWidth: 2.5, lineCap: .round, lineJoin: .round)
-                )
+            }
+            .stroke(
+                Color.accentColor,
+                style: StrokeStyle(lineWidth: 2.5, lineCap: .round, lineJoin: .round)
+            )
 
-                ForEach(0..<n, id: \.self) { i in
-                    Circle()
-                        .fill(Color.accentColor)
-                        .frame(width: 7, height: 7)
-                        .position(x: xPos(i), y: yPos(points[i].cents))
-                }
+            ForEach(0..<n, id: \.self) { i in
+                Circle()
+                    .fill(Color.accentColor)
+                    .frame(width: 7, height: 7)
+                    .position(x: xPos(i), y: yPos(points[i].cents))
             }
         }
     }
