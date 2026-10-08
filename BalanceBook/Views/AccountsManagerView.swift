@@ -5,20 +5,31 @@ struct AccountsManagerView: View {
     @EnvironmentObject var store: Store
     @State private var showAdd = false
     @State private var editingAccount: Account?
+    @AppStorage("showOnlyAccountsWithBalance") private var onlyWithBalance = false
 
     private let palette = ["#E4572E", "#2E9E5B", "#1677FF", "#8A6D3B", "#9C27B0", "#0097A7", "#D81B60", "#5D4037"]
 
     var body: some View {
         NavigationStack {
             List {
-                ForEach(store.accounts.sorted(by: { $0.sortIndex < $1.sortIndex })) { account in
-                    AccountRowView(account: account, palette: palette)
-                        .onTapGesture {
-                            editingAccount = account
-                        }
+                Section {
+                    Toggle(isOn: $onlyWithBalance) {
+                        Text("首页仅显示有余额的账户")
+                    }
+                } footer: {
+                    Text("开启后，首页只显示当天有余额（非 0）的账户，无余额账户隐藏")
                 }
-                .onMove(perform: move)
-                .onDelete(perform: delete)
+
+                Section {
+                    ForEach(store.accounts.sorted(by: { $0.sortIndex < $1.sortIndex })) { account in
+                        AccountRowView(account: account, palette: palette)
+                            .onTapGesture {
+                                editingAccount = account
+                            }
+                    }
+                    .onMove(perform: move)
+                    .onDelete(perform: delete)
+                }
             }
             .navigationTitle("账户管理")
             .navigationBarTitleDisplayMode(.inline)

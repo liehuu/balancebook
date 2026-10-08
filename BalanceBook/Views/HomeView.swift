@@ -32,7 +32,6 @@ struct HomeView: View {
                 VStack(spacing: 8) {
                     datePicker
                     totalCard
-                    filterToggle
                     accountList
                     entryButton
                 }
@@ -172,23 +171,10 @@ struct HomeView: View {
         .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
     }
 
-    private var filterToggle: some View {
-        HStack {
-            Toggle(isOn: $onlyWithBalance) {
-                Text("仅显示有余额的账户")
-                    .font(.footnote)
-                    .foregroundColor(.secondary)
-            }
-            .toggleStyle(.switch)
-            .tint(.accentColor)
-        }
-        .padding(.horizontal, 4)
-    }
-
     private var accountList: some View {
         let sorted = store.accounts.sorted(by: { $0.sortIndex < $1.sortIndex })
         let shown = onlyWithBalance
-            ? sorted.filter { todayEntry.balances[$0.id] != nil }
+            ? sorted.filter { let c = todayEntry.balances[$0.id]; return c != nil && c != 0 }
             : sorted
         return VStack(spacing: 6) {
             if shown.isEmpty {
