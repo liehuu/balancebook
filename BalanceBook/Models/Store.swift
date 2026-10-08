@@ -147,6 +147,24 @@ final class Store: ObservableObject {
         save()
     }
 
+    /// 复制某天的全部余额明细到另一天。
+    /// 合并语义：源日期有的账户以源值为准覆盖；目标日期原本有但源没有的账户保留。
+    func copyEntry(from source: Date, to target: Date) {
+        let src = entry(on: source)
+        guard !src.balances.isEmpty else { return }
+        let tKey = BalanceEntry.key(for: target)
+        if let idx = entries.firstIndex(where: { $0.dateKey == tKey }) {
+            for (k, v) in src.balances {
+                entries[idx].balances[k] = v
+            }
+        } else {
+            var e = BalanceEntry(date: target)
+            e.balances = src.balances
+            entries.append(e)
+        }
+        save()
+    }
+
     /// 某天参与汇总的余额总和（分），排除「不参与汇总」的账户
     func total(centsByAccount: [UUID: Int64]) -> Int64 {
         var sum: Int64 = 0

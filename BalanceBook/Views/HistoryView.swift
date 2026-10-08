@@ -1,10 +1,12 @@
 import SwiftUI
 
-/// 历史记录页：按日期倒序列出所有已录入快照，点选可跳转查看
+/// 历史记录页：按日期倒序列出已录入快照，点选跳转；左滑「复制到」、右滑删除
 struct HistoryView: View {
     @EnvironmentObject var store: Store
     @Environment(\.dismiss) private var dismiss
     var onPick: (Date) -> Void
+
+    @State private var copySource: Date?
 
     var body: some View {
         NavigationStack {
@@ -29,6 +31,14 @@ struct HistoryView: View {
                         onPick(date)
                         dismiss()
                     }
+                    .swipeActions(edge: .leading, allowsFullSwipe: false) {
+                        Button {
+                            copySource = date
+                        } label: {
+                            Label("复制到", systemImage: "doc.on.doc")
+                        }
+                        .tint(.blue)
+                    }
                 }
                 .onDelete(perform: delete)
             }
@@ -38,6 +48,10 @@ struct HistoryView: View {
                 ToolbarItem(placement: .confirmationAction) {
                     Button("完成") { dismiss() }
                 }
+            }
+            .sheet(item: $copySource) { source in
+                CopyTargetSheet(source: source)
+                    .environmentObject(store)
             }
         }
     }
@@ -52,6 +66,60 @@ struct HistoryView: View {
     private func fullDate(_ date: Date) -> String {
         let f = DateFormatter()
         f.dateFormat = "yyyy年M月d日 EEEE"
+        f.locale = Locale(identifier: "zh_CN")
+        return f.string(from: date)
+    }
+}
+
+/// 选择复制目标日期的弹窗
+struct CopyTargetSheet: View {
+    @EnvironmentObject var store: Store
+    @Environment(\.dismiss) private var dismiss
+    let source: Date
+
+    @State private var targetDate: Date
+
+    init(source: Date) {
+        self.source = source
+        _targetDate = State(initialValue: source)
+    }
+
+    var body: some View {
+        NavigationStack {
+            Form {
+                Section {
+                    HStack {
+                        Text("从")
+                        Spacer()
+                        Text(dayText(source))
+                            .foregroundColor(.secondary)
+                    }
+                }
+                Section("复制到") {
+                    DatePicker("目标日期", selection: $targetDate, displayedComponents: .date)
+                        .datePickerStyle(.graphical)
+                }
+            }
+            .navigationTitle("复制明细")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button("取消") { dismiss() }
+                }
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("复制") {
+                        store.copyEntry(from: source, to: targetDate)
+                        dismiss()
+                    }
+                    .fontWeight(.semibold)
+                }
+            }
+        }
+    }
+
+    private func dayText(_ date: Date) -> String {
+        let f = DateFormatter()
+        f.dateFormat = "yyyy年M月d日"
         f.locale = Locale(identifier: "zh_CN")
         return f.string(from: date)
     }
