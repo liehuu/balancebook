@@ -49,9 +49,14 @@ struct HistoryView: View {
                     Button("完成") { dismiss() }
                 }
             }
-            .sheet(item: $copySource) { source in
-                CopyTargetSheet(source: source)
-                    .environmentObject(store)
+            .sheet(isPresented: Binding(
+                get: { copySource != nil },
+                set: { if !$0 { copySource = nil } }
+            )) {
+                if let source = copySource {
+                    CopyTargetSheet(source: source)
+                        .environmentObject(store)
+                }
             }
         }
     }
