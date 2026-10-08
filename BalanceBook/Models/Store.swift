@@ -131,6 +131,70 @@ final class Store: ObservableObject {
             .compactMap { BalanceEntry.date(from: $0.dateKey) }
             .sorted(by: { $0 > $1 })
     }
+
+    /// 某账户最近一次记录的余额（分），无记录返回 nil
+    func latestBalance(for accountID: UUID) -> Int64? {
+        let keys = entries
+            .filter { $0.balances[accountID] != nil }
+            .map { $0.dateKey }
+        guard let maxKey = keys.max() else { return nil }
+        return entries.first(where: { $0.dateKey == maxKey })?.balances[accountID]
+    }
+
+    /// 全量合计：每个账户取最新余额求和
+    func grandTotal() -> Int64 {
+        accounts.reduce(0) { sum, acc in
+            sum + (latestBalance(for: acc.id) ?? 0)
+        }
+    }
+
+    /// 生成可导出的纯文本账本（按日期升序，含各账户与每日合计、各账户最新余额与全量合计）
+    func exportText() -> String {
+        var lines: [String] = []
+        let sep = String(repeating: "=", count: 42)
+
+        let timeFmt = DateFormatter()
+        timeFmt.dateFormat = "yyyy-MM-dd HH:mm:ss"
+        timeFmt.locale = Locale(identifier: "zh_CN")
+
+        lines.append("余额记账 · 数据导出")
+        lines.append("导出时间：\(timeFmt.string(from: Date()))")
+        lines.append("账户数：\(accounts.count)")
+        lines.append(sep)
+
+        let sortedAccounts = accounts.sorted { $0.sortIndex < $1.sortIndex }
+        let dates = recordedDates().sorted(by: { $0 < $1 })
+
+        if dates.isEmpty {
+            lines.append("（暂无任何记账记录）")
+        }
+
+        for date in dates {
+            let e = entry(on: date)
+            lines.append("")
+            lines.append("【\(BalanceEntry.key(for: date))】")
+            for acc in sortedAccounts {
+                if let cents = e.balances[acc.id] {
+                    lines.append("  \(acc.name)：\(Money.yuan(cents)) 元")
+                }
+            }
+            lines.append("  当日合计：\(Money.yuan(total(centsByAccount: e.balances))) 元")
+        }
+
+        lines.append("")
+        lines.append(sep)
+        lines.append("各账户最新余额：")
+        for acc in sortedAccounts {
+            if let latest = latestBalance(for: acc.id) {
+                lines.append("  \(acc.name)：\(Money.yuan(latest)) 元")
+            }
+        }
+        lines.append("")
+        lines.append("全量合计：\(Money.yuan(grandTotal())) 元")
+        lines.append(sep)
+
+        return lines.joined(separator: "\n")
+    }
 }
 
 // MARK: - 颜色工具

@@ -17,6 +17,8 @@
 		AA0000000000000000000108 /* HistoryView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000000208 /* HistoryView.swift */; };
 		AA0000000000000000000109 /* BalanceBookApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000000209 /* BalanceBookApp.swift */; };
 		AA000000000000000000010A /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = AA000000000000000000020A /* Assets.xcassets */; };
+		AA000000000000000000010B /* OverviewView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA000000000000000000020B /* OverviewView.swift */; };
+		AA000000000000000000010C /* ShareSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA000000000000000000020C /* ShareSheet.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -31,6 +33,8 @@
 		AA0000000000000000000208 /* HistoryView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HistoryView.swift; sourceTree = "<group>"; };
 		AA0000000000000000000209 /* BalanceBookApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BalanceBookApp.swift; sourceTree = "<group>"; };
 		AA000000000000000000020A /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		AA000000000000000000020B /* OverviewView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OverviewView.swift; sourceTree = "<group>"; };
+		AA000000000000000000020C /* ShareSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShareSheet.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -81,6 +85,8 @@
 				AA0000000000000000000206 /* EntrySheet.swift */,
 				AA0000000000000000000207 /* AccountsManagerView.swift */,
 				AA0000000000000000000208 /* HistoryView.swift */,
+				AA000000000000000000020B /* OverviewView.swift */,
+				AA000000000000000000020C /* ShareSheet.swift */,
 			);
 			path = Views;
 			sourceTree = "<group>";
@@ -171,6 +177,8 @@
 				AA0000000000000000000106 /* EntrySheet.swift in Sources */,
 				AA0000000000000000000107 /* AccountsManagerView.swift in Sources */,
 				AA0000000000000000000108 /* HistoryView.swift in Sources */,
+				AA000000000000000000010B /* OverviewView.swift in Sources */,
+				AA000000000000000000010C /* ShareSheet.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

@@ -1,12 +1,15 @@
 import SwiftUI
 
-/// 总览页：顶部日期切换 + 总余额大数字 + 账户卡片列表 + 录入入口
+/// 总览页：顶部日期切换 + 总余额大数字 + 账户卡片列表 + 录入/总览/导出入口
 struct HomeView: View {
     @EnvironmentObject var store: Store
     @State private var selectedDate: Date = Date()
     @State private var showEntrySheet = false
     @State private var showAccountsSheet = false
     @State private var showHistorySheet = false
+    @State private var showOverviewSheet = false
+    @State private var showExport = false
+    @State private var exportURL: URL?
 
     private var todayEntry: BalanceEntry {
         store.entry(on: selectedDate)
@@ -22,7 +25,9 @@ struct HomeView: View {
                 VStack(spacing: 16) {
                     datePicker
                     totalCard
+                    overviewCard
                     accountList
+                    entryButton
                 }
                 .padding(.horizontal, 16)
                 .padding(.bottom, 24)
@@ -30,14 +35,24 @@ struct HomeView: View {
             .background(Color(.systemGroupedBackground))
             .navigationTitle("余额记账")
             .toolbar {
-                ToolbarItem(placement: .topBarLeading) {
+                ToolbarItemGroup(placement: .topBarLeading) {
                     Button {
                         showHistorySheet = true
                     } label: {
                         Image(systemName: "clock.arrow.circlepath")
                     }
+                    Button {
+                        showOverviewSheet = true
+                    } label: {
+                        Image(systemName: "chart.line.uptrend.xyaxis")
+                    }
                 }
-                ToolbarItem(placement: .topBarTrailing) {
+                ToolbarItemGroup(placement: .topBarTrailing) {
+                    Button {
+                        exportData()
+                    } label: {
+                        Image(systemName: "square.and.arrow.up")
+                    }
                     Button {
                         showAccountsSheet = true
                     } label: {
@@ -58,6 +73,15 @@ struct HomeView: View {
                     selectedDate = date
                 })
                 .environmentObject(store)
+            }
+            .sheet(isPresented: $showOverviewSheet) {
+                OverviewView()
+                    .environmentObject(store)
+            }
+            .sheet(isPresented: $showExport) {
+                if let url = exportURL {
+                    ShareSheet(items: [url])
+                }
             }
         }
     }
@@ -126,11 +150,65 @@ struct HomeView: View {
         .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
     }
 
+    private var overviewCard: some View {
+        Button {
+            showOverviewSheet = true
+        } label: {
+            HStack {
+                Image(systemName: "chart.bar.xaxis")
+                    .foregroundColor(.accentColor)
+                Text("每日余额总览")
+                    .font(.body.weight(.medium))
+                    .foregroundColor(.primary)
+                Spacer()
+                Image(systemName: "chevron.right")
+                    .font(.footnote)
+                    .foregroundColor(.secondary)
+            }
+            .padding(14)
+            .background(Color(.secondarySystemGroupedBackground))
+            .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
+        }
+        .buttonStyle(.plain)
+    }
+
     private var accountList: some View {
         VStack(spacing: 12) {
             ForEach(store.accounts.sorted(by: { $0.sortIndex < $1.sortIndex })) { account in
-                AccountRow(account: account, cents: todayEntry.balances[account.id])
+                Button {
+                    showEntrySheet = true
+                } label: {
+                    AccountRow(account: account, cents: todayEntry.balances[account.id])
+                }
+                .buttonStyle(.plain)
             }
+        }
+    }
+
+    private var entryButton: some View {
+        Button {
+            showEntrySheet = true
+        } label: {
+            Label("录入 / 编辑当日余额", systemImage: "plus.circle.fill")
+                .font(.headline)
+                .frame(maxWidth: .infinity)
+                .padding(.vertical, 14)
+        }
+        .buttonStyle(.borderedProminent)
+    }
+
+    // MARK: - 导出
+
+    private func exportData() {
+        let text = store.exportText()
+        let url = FileManager.default.temporaryDirectory
+            .appendingPathComponent("balancebook-export.txt")
+        do {
+            try text.write(to: url, atomically: true, encoding: .utf8)
+            exportURL = url
+            showExport = true
+        } catch {
+            // 导出失败时静默忽略，避免崩溃
         }
     }
 
@@ -161,7 +239,7 @@ struct AccountRow: View {
             VStack(alignment: .leading, spacing: 3) {
                 Text(account.name)
                     .font(.body.weight(.medium))
-                Text(cents == nil ? "未录入" : "已录入")
+                Text(cents == nil ? "点击录入" : "已录入")
                     .font(.caption)
                     .foregroundColor(cents == nil ? .secondary : .green)
             }
