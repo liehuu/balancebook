@@ -31,7 +31,7 @@ struct HistoryView: View {
                         onPick(date)
                         dismiss()
                     }
-                    .swipeActions(edge: .leading, allowsFullSwipe: false) {
+                    .swipeActions(edge: .trailing, allowsFullSwipe: false) {
                         Button {
                             copySource = date
                         } label: {
