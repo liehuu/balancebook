@@ -237,8 +237,19 @@ struct AccountRow: View {
                         .foregroundColor(Color(hex: account.colorHex))
                 )
             VStack(alignment: .leading, spacing: 3) {
-                Text(account.name)
-                    .font(.body.weight(.medium))
+                HStack(spacing: 6) {
+                    Text(account.name)
+                        .font(.body.weight(.medium))
+                    if account.excludedFromTotal {
+                        Text("不计汇总")
+                            .font(.caption2)
+                            .padding(.horizontal, 6)
+                            .padding(.vertical, 2)
+                            .background(Color.orange.opacity(0.15))
+                            .foregroundColor(.orange)
+                            .clipShape(Capsule())
+                    }
+                }
                 Text(cents == nil ? "点击录入" : "已录入")
                     .font(.caption)
                     .foregroundColor(cents == nil ? .secondary : .green)

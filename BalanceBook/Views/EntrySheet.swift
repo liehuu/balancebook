@@ -22,10 +22,11 @@ struct EntrySheet: View {
         return c
     }
 
-    /// 当前合计（分）
+    /// 当前合计（分），排除「不参与汇总」的账户
     private var totalCents: Int64 {
         sortedAccounts.reduce(0) { sum, acc in
-            sum + cents(for: acc.id)
+            if acc.excludedFromTotal { return sum }
+            return sum + cents(for: acc.id)
         }
     }
 
@@ -40,6 +41,11 @@ struct EntrySheet: View {
                                 .frame(width: 12, height: 12)
                             Text(account.name)
                                 .lineLimit(1)
+                            if account.excludedFromTotal {
+                                Text("不计汇总")
+                                    .font(.caption2)
+                                    .foregroundColor(.orange)
+                            }
                             Spacer()
                             signButton(for: account.id)
                             TextField("0.00", text: binding(for: account.id))

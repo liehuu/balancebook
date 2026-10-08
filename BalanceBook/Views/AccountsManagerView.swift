@@ -1,9 +1,10 @@
 import SwiftUI
 
-/// 账户管理页：增删改名
+/// 账户管理页：增删改名、改色、拖动排序、设置是否参与汇总
 struct AccountsManagerView: View {
     @EnvironmentObject var store: Store
     @State private var showAdd = false
+    @State private var editingAccount: Account?
 
     private let palette = ["#E4572E", "#2E9E5B", "#1677FF", "#8A6D3B", "#9C27B0", "#0097A7", "#D81B60", "#5D4037"]
 
@@ -11,7 +12,10 @@ struct AccountsManagerView: View {
         NavigationStack {
             List {
                 ForEach(store.accounts.sorted(by: { $0.sortIndex < $1.sortIndex })) { account in
-                    AccountEditRow(account: account)
+                    AccountRowView(account: account, palette: palette)
+                        .onTapGesture {
+                            editingAccount = account
+                        }
                 }
                 .onMove(perform: move)
                 .onDelete(perform: delete)
@@ -34,6 +38,10 @@ struct AccountsManagerView: View {
                 AddAccountView(palette: palette)
                     .environmentObject(store)
             }
+            .sheet(item: $editingAccount) { account in
+                EditAccountView(account: account, palette: palette)
+                    .environmentObject(store)
+            }
         }
     }
 
@@ -49,43 +57,97 @@ struct AccountsManagerView: View {
     }
 }
 
-struct AccountEditRow: View {
-    @EnvironmentObject var store: Store
+/// 账户列表行（只读展示，点击进入编辑页）
+struct AccountRowView: View {
     let account: Account
-    @State private var editing = false
-    @State private var draftName = ""
+    let palette: [String]
 
     var body: some View {
-        HStack {
+        HStack(spacing: 12) {
             Circle()
                 .fill(Color(hex: account.colorHex))
                 .frame(width: 28, height: 28)
                 .overlay(Text(String(account.name.prefix(1))).font(.caption).foregroundColor(.white))
-            if editing {
-                TextField("账户名", text: $draftName)
-                    .textFieldStyle(.roundedBorder)
-                    .onSubmit { commit() }
-            } else {
-                Text(account.name)
+            Text(account.name)
+            if account.excludedFromTotal {
+                Text("不计汇总")
+                    .font(.caption2)
+                    .padding(.horizontal, 6)
+                    .padding(.vertical, 2)
+                    .background(Color.orange.opacity(0.15))
+                    .foregroundColor(.orange)
+                    .clipShape(Capsule())
             }
-        }
-        .onTapGesture {
-            if !editing {
-                draftName = account.name
-                editing = true
-            }
-        }
-        .onChange(of: account) { _ in
-            editing = false
         }
     }
+}
 
-    private func commit() {
-        let trimmed = draftName.trimmingCharacters(in: .whitespaces)
-        if !trimmed.isEmpty {
-            store.renameAccount(account, to: trimmed)
+/// 编辑账户：改名、改色、是否参与汇总（带确定/取消按钮）
+struct EditAccountView: View {
+    @EnvironmentObject var store: Store
+    @Environment(\.dismiss) private var dismiss
+    let account: Account
+    let palette: [String]
+
+    @State private var name: String
+    @State private var colorHex: String
+    @State private var excluded: Bool
+
+    init(account: Account, palette: [String]) {
+        self.account = account
+        self.palette = palette
+        _name = State(initialValue: account.name)
+        _colorHex = State(initialValue: account.colorHex)
+        _excluded = State(initialValue: account.excludedFromTotal)
+    }
+
+    var body: some View {
+        NavigationStack {
+            Form {
+                Section("账户名称") {
+                    TextField("账户名", text: $name)
+                }
+                Section("颜色") {
+                    LazyVGrid(columns: Array(repeating: GridItem(.flexible()), count: 4), spacing: 12) {
+                        ForEach(palette, id: \.self) { hex in
+                            Circle()
+                                .fill(Color(hex: hex))
+                                .frame(width: 40, height: 40)
+                                .overlay(
+                                    Circle().strokeBorder(Color.primary, lineWidth: colorHex == hex ? 3 : 0)
+                                )
+                                .onTapGesture { colorHex = hex }
+                        }
+                    }
+                    .padding(.vertical, 6)
+                }
+                Section {
+                    Toggle("不参与汇总", isOn: $excluded)
+                } footer: {
+                    Text("开启后，该账户余额照常记录与显示，但不计入首页/总览/导出的合计金额。")
+                }
+            }
+            .navigationTitle("编辑账户")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button("取消") { dismiss() }
+                }
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("确定") {
+                        let trimmed = name.trimmingCharacters(in: .whitespaces)
+                        guard !trimmed.isEmpty else { return }
+                        store.updateAccount(account, name: trimmed, colorHex: colorHex)
+                        if excluded != store.isExcluded(account.id) {
+                            store.toggleExcluded(account)
+                        }
+                        dismiss()
+                    }
+                    .fontWeight(.semibold)
+                    .disabled(name.trimmingCharacters(in: .whitespaces).isEmpty)
+                }
+            }
         }
-        editing = false
     }
 }
 
@@ -96,6 +158,7 @@ struct AddAccountView: View {
 
     @State private var name = ""
     @State private var colorHex = "#1677FF"
+    @State private var excluded = false
 
     var body: some View {
         NavigationStack {
@@ -117,6 +180,11 @@ struct AddAccountView: View {
                     }
                     .padding(.vertical, 6)
                 }
+                Section {
+                    Toggle("不参与汇总", isOn: $excluded)
+                } footer: {
+                    Text("开启后，该账户余额照常记录与显示，但不计入合计。")
+                }
             }
             .navigationTitle("新增账户")
             .navigationBarTitleDisplayMode(.inline)
@@ -127,9 +195,10 @@ struct AddAccountView: View {
                 ToolbarItem(placement: .confirmationAction) {
                     Button("添加") {
                         let trimmed = name.trimmingCharacters(in: .whitespaces)
-                        store.addAccount(name: trimmed, colorHex: colorHex)
+                        store.addAccount(name: trimmed, colorHex: colorHex, excludedFromTotal: excluded)
                         dismiss()
                     }
+                    .fontWeight(.semibold)
                     .disabled(name.trimmingCharacters(in: .whitespaces).isEmpty)
                 }
             }

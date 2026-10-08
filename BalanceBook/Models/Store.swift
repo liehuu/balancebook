@@ -53,8 +53,8 @@ final class Store: ObservableObject {
 
     // MARK: - 账户
 
-    func addAccount(name: String, colorHex: String) {
-        let acc = Account(name: name, colorHex: colorHex, sortIndex: accounts.count)
+    func addAccount(name: String, colorHex: String, excludedFromTotal: Bool = false) {
+        let acc = Account(name: name, colorHex: colorHex, sortIndex: accounts.count, excludedFromTotal: excludedFromTotal)
         accounts.append(acc)
         save()
     }
@@ -63,6 +63,26 @@ final class Store: ObservableObject {
         guard let idx = accounts.firstIndex(where: { $0.id == account.id }) else { return }
         accounts[idx].name = name
         save()
+    }
+
+    /// 更新账户的名称与颜色
+    func updateAccount(_ account: Account, name: String, colorHex: String) {
+        guard let idx = accounts.firstIndex(where: { $0.id == account.id }) else { return }
+        accounts[idx].name = name
+        accounts[idx].colorHex = colorHex
+        save()
+    }
+
+    /// 切换「是否参与汇总」
+    func toggleExcluded(_ account: Account) {
+        guard let idx = accounts.firstIndex(where: { $0.id == account.id }) else { return }
+        accounts[idx].excludedFromTotal.toggle()
+        save()
+    }
+
+    /// 某账户是否不参与汇总
+    func isExcluded(_ accountID: UUID) -> Bool {
+        accounts.first(where: { $0.id == accountID })?.excludedFromTotal ?? false
     }
 
     func deleteAccount(_ account: Account) {
@@ -127,9 +147,15 @@ final class Store: ObservableObject {
         save()
     }
 
-    /// 某天已填写的余额总和（分）
+    /// 某天参与汇总的余额总和（分），排除「不参与汇总」的账户
     func total(centsByAccount: [UUID: Int64]) -> Int64 {
-        centsByAccount.values.reduce(0, +)
+        var sum: Int64 = 0
+        for (id, cents) in centsByAccount {
+            if !isExcluded(id) {
+                sum += cents
+            }
+        }
+        return sum
     }
 
     /// 某天某账户的余额（分），未填则返回 nil
@@ -153,10 +179,11 @@ final class Store: ObservableObject {
         return entries.first(where: { $0.dateKey == maxKey })?.balances[accountID]
     }
 
-    /// 全量合计：每个账户取最新余额求和
+    /// 全量合计：每个参与汇总的账户取最新余额求和
     func grandTotal() -> Int64 {
         accounts.reduce(0) { sum, acc in
-            sum + (latestBalance(for: acc.id) ?? 0)
+            if acc.excludedFromTotal { return sum }
+            return sum + (latestBalance(for: acc.id) ?? 0)
         }
     }
 
@@ -187,7 +214,8 @@ final class Store: ObservableObject {
             lines.append("【\(BalanceEntry.key(for: date))】")
             for acc in sortedAccounts {
                 if let cents = e.balances[acc.id] {
-                    lines.append("  \(acc.name)：\(Money.yuan(cents)) 元")
+                    let flag = acc.excludedFromTotal ? "（不计入汇总）" : ""
+                    lines.append("  \(acc.name)：\(Money.yuan(cents)) 元\(flag)")
                 }
             }
             lines.append("  当日合计：\(Money.yuan(total(centsByAccount: e.balances))) 元")
@@ -198,7 +226,8 @@ final class Store: ObservableObject {
         lines.append("各账户最新余额：")
         for acc in sortedAccounts {
             if let latest = latestBalance(for: acc.id) {
-                lines.append("  \(acc.name)：\(Money.yuan(latest)) 元")
+                let flag = acc.excludedFromTotal ? "（不计入汇总）" : ""
+                lines.append("  \(acc.name)：\(Money.yuan(latest)) 元\(flag)")
             }
         }
         lines.append("")
