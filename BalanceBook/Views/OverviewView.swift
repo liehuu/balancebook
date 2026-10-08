@@ -307,8 +307,8 @@ struct ChartWithAxis: View {
 
             // X 轴日期（首/中/末）
             xAxis(date: points.first!.date, x: m.xPos(0, count: n), bottomPad: bottomPad, size: size)
-            if n > 1, let mid = points[n / 2].date {
-                xAxis(date: mid, x: m.xPos(n / 2, count: n), bottomPad: bottomPad, size: size)
+            if n > 1 {
+                xAxis(date: points[n / 2].date, x: m.xPos(n / 2, count: n), bottomPad: bottomPad, size: size)
             }
             if n > 1 {
                 xAxis(date: points.last!.date, x: m.xPos(n - 1, count: n), bottomPad: bottomPad, size: size)

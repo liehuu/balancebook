@@ -26,9 +26,9 @@ enum Money {
 
     /// 分 -> 短金额字符串：≥1 万用「xx.x万」，否则正常元格式（用于图轴/徽标等空间紧凑处）
     static func shortYuan(_ cents: Int64) -> String {
-        let yuan = Double(cents) / 100.0
-        if abs(yuan) >= 10000 {
-            return String(format: "%.1f万", yuan / 10000.0)
+        let yuanValue = Double(cents) / 100.0
+        if abs(yuanValue) >= 10000 {
+            return String(format: "%.1f万", yuanValue / 10000.0)
         }
         return yuan(cents)
     }
