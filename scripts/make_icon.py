@@ -3,11 +3,11 @@ from PIL import Image, ImageDraw, ImageFilter
 
 SIZE = 1024
 
-# 渐变背景（深蓝 -> 青绿），对角线方向
+# 渐变背景（深红 -> 橙红），对角线方向
 grad = Image.new("RGB", (SIZE, SIZE))
 px = grad.load()
-c1 = (30, 90, 180)   # 深蓝
-c2 = (20, 170, 150)  # 青绿
+c1 = (178, 32, 40)    # 深红
+c2 = (228, 87, 46)    # 橙红
 for y in range(SIZE):
     t = y / (SIZE - 1)
     r = int(c1[0] + (c2[0] - c1[0]) * t)
