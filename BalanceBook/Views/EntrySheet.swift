@@ -43,12 +43,12 @@ struct EntrySheet: View {
                                 .lineLimit(1)
                             if account.excludedFromTotal {
                                 Text("不计")
-                                    .font(.system(size: 9, weight: .medium))
+                                    .font(.system(size: 8, weight: .medium))
                                     .foregroundColor(.white)
-                                    .padding(.horizontal, 4)
+                                    .padding(.horizontal, 3)
                                     .padding(.vertical, 1)
                                     .background(Color.orange)
-                                    .clipShape(RoundedRectangle(cornerRadius: 3, style: .continuous))
+                                    .clipShape(RoundedRectangle(cornerRadius: 2, style: .continuous))
                             }
                             Spacer()
                             signButton(for: account.id)
