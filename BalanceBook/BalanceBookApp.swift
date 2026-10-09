@@ -37,6 +37,7 @@ struct BalanceBookApp: App {
                     isLocked = true
                 }
             }
+            .environment(\.locale, Locale(identifier: "zh_CN"))
         }
     }
 }
