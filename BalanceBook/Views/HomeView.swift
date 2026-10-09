@@ -1,4 +1,5 @@
 import SwiftUI
+import UniformTypeIdentifiers
 
 /// 总览页：顶部日期切换 + 总余额大数字 + 账户卡片列表 + 录入/总览/导出入口
 struct HomeView: View {
@@ -12,9 +13,7 @@ struct HomeView: View {
     @State private var exportURL: URL?
     @State private var showExportMenu = false
     @State private var showImport = false
-    @State private var importAccounts: [Account] = []
-    @State private var importEntries: [BalanceEntry] = []
-    @State private var showImportConfirm = false
+    @State private var importPreview: ImportPreview?
     @State private var importError = false
     @AppStorage("showOnlyAccountsWithBalance") private var onlyWithBalance = false
 
@@ -114,11 +113,11 @@ struct HomeView: View {
                     ShareSheet(items: [url])
                 }
             }
-            .sheet(isPresented: $showImport) {
-                DocumentPicker(onPick: handleImportedFile)
+            .fileImporter(isPresented: $showImport, allowedContentTypes: [.json, .plainText, .text]) { result in
+                handleImportResult(result)
             }
-            .sheet(isPresented: $showImportConfirm) {
-                ImportConfirmSheet(accounts: importAccounts, entries: importEntries)
+            .sheet(item: $importPreview) { preview in
+                ImportConfirmSheet(accounts: preview.accounts, entries: preview.entries)
                     .environmentObject(store)
             }
             .alert("导入失败", isPresented: $importError) {
@@ -294,6 +293,15 @@ struct HomeView: View {
         showImport = true
     }
 
+    private func handleImportResult(_ result: Result<URL, Error>) {
+        switch result {
+        case .success(let url):
+            handleImportedFile(url)
+        case .failure:
+            break   // 用户取消选择，无需提示
+        }
+    }
+
     private func handleImportedFile(_ url: URL) {
         _ = url.startAccessingSecurityScopedResource()
         defer { url.stopAccessingSecurityScopedResource() }
@@ -303,15 +311,16 @@ struct HomeView: View {
             importError = true
             return
         }
-        importAccounts = preview.accounts
-        importEntries = preview.entries
-        // 先关闭文件选择器 sheet，等其完全消失后再呈现确认页，
-        // 避免两个 sheet 竞争导致确认页首次渲染读到空数组（0/0）。
-        showImport = false
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) {
-            showImportConfirm = true
-        }
+        importPreview = ImportPreview(accounts: preview.accounts, entries: preview.entries)
     }
+}
+
+/// 导入预览数据载体：既承载「是否显示确认页」，也承载「要显示的内容」，
+/// 用 `.sheet(item:)` 让数据作为闭包参数传入，从根本上避免 sheet 呈现与 @State 提交的时序竞争。
+struct ImportPreview: Identifiable {
+    let id = UUID()
+    let accounts: [Account]
+    let entries: [BalanceEntry]
 }
 
 /// 单个账户卡片（紧凑单行）

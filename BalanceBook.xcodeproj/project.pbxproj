@@ -19,7 +19,6 @@
 		AA000000000000000000010A /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = AA000000000000000000020A /* Assets.xcassets */; };
 		AA000000000000000000010B /* OverviewView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA000000000000000000020B /* OverviewView.swift */; };
 		AA000000000000000000010C /* ShareSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA000000000000000000020C /* ShareSheet.swift */; };
-		AA000000000000000000010D /* DocumentPicker.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA000000000000000000020D /* DocumentPicker.swift */; };
 		AA000000000000000000010E /* ImportConfirmSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA000000000000000000020E /* ImportConfirmSheet.swift */; };
 		AA000000000000000000010F /* SecurityLockView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA000000000000000000020F /* SecurityLockView.swift */; };
 /* End PBXBuildFile section */
@@ -38,7 +37,6 @@
 		AA000000000000000000020A /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		AA000000000000000000020B /* OverviewView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OverviewView.swift; sourceTree = "<group>"; };
 		AA000000000000000000020C /* ShareSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShareSheet.swift; sourceTree = "<group>"; };
-		AA000000000000000000020D /* DocumentPicker.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DocumentPicker.swift; sourceTree = "<group>"; };
 		AA000000000000000000020E /* ImportConfirmSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ImportConfirmSheet.swift; sourceTree = "<group>"; };
 		AA000000000000000000020F /* SecurityLockView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SecurityLockView.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
@@ -93,7 +91,6 @@
 				AA0000000000000000000208 /* HistoryView.swift */,
 				AA000000000000000000020B /* OverviewView.swift */,
 				AA000000000000000000020C /* ShareSheet.swift */,
-				AA000000000000000000020D /* DocumentPicker.swift */,
 				AA000000000000000000020E /* ImportConfirmSheet.swift */,
 				AA000000000000000000020F /* SecurityLockView.swift */,
 			);
@@ -188,7 +185,6 @@
 				AA0000000000000000000108 /* HistoryView.swift in Sources */,
 				AA000000000000000000010B /* OverviewView.swift in Sources */,
 				AA000000000000000000010C /* ShareSheet.swift in Sources */,
-				AA000000000000000000010D /* DocumentPicker.swift in Sources */,
 				AA000000000000000000010E /* ImportConfirmSheet.swift in Sources */,
 				AA000000000000000000010F /* SecurityLockView.swift in Sources */,
 			);
