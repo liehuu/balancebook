@@ -223,12 +223,7 @@ struct HomeView: View {
                     .padding(.vertical, 20)
             } else {
                 ForEach(shown) { account in
-                    Button {
-                        showEntrySheet = true
-                    } label: {
-                        AccountRow(account: account, cents: todayEntry.balances[account.id])
-                    }
-                    .buttonStyle(.plain)
+                    AccountRow(account: account, cents: todayEntry.balances[account.id])
                 }
             }
         }
