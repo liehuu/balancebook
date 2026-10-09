@@ -233,26 +233,9 @@ final class Store: ObservableObject {
             .sorted(by: { $0 > $1 })
     }
 
-    /// 某账户最近一次记录的余额（分），无记录返回 nil
-    func latestBalance(for accountID: UUID) -> Int64? {
-        let keys = entries
-            .filter { $0.balances[accountID] != nil }
-            .map { $0.dateKey }
-        guard let maxKey = keys.max() else { return nil }
-        return entries.first(where: { $0.dateKey == maxKey })?.balances[accountID]
-    }
-
-    /// 全量合计：每个参与汇总的账户取最新余额求和
-    func grandTotal() -> Int64 {
-        accounts.reduce(0) { sum, acc in
-            if acc.excludedFromTotal { return sum }
-            return sum + (latestBalance(for: acc.id) ?? 0)
-        }
-    }
-
     /// 最近一个记账日当天的总余额（分）。无记录返回 0。
-    /// 与 grandTotal（各账户最新值求和，可能是净资产/负数）不同，
-    /// 这里取「金额最近的某一天」那一整天的余额汇总，贴合「最新总余额」字面含义。
+    /// 业务规则：某账户在最新记账日没有记录，即视为该账户已无余额（记 0），
+    /// 因此「最新总余额」＝最新记账日当天 balances 的汇总。
     func latestDayTotal() -> Int64 {
         guard let latestDate = recordedDatesAscending().last else { return 0 }
         let key = BalanceEntry.key(for: latestDate)
@@ -305,15 +288,19 @@ final class Store: ObservableObject {
 
         lines.append("")
         lines.append(sep)
-        lines.append("各账户最新余额：")
+        // 最新记账日当天的各账户余额（该日无记录即视为 0，符合「无记录即无余额」规则）
+        let latestDayKey: String? = recordedDatesAscending().last.map { BalanceEntry.key(for: $0) }
+        let latestBalances = latestDayKey.flatMap { key in
+            entries.first(where: { $0.dateKey == key })?.balances
+        } ?? [:]
+        lines.append("最新余额（截至 \(latestDayKey ?? "无记录")）：")
         for acc in sortedAccounts {
-            if let latest = latestBalance(for: acc.id) {
-                let flag = acc.excludedFromTotal ? "（不计入汇总）" : ""
-                lines.append("  \(acc.name)：\(Money.yuan(latest)) 元\(flag)")
-            }
+            let cents = latestBalances[acc.id] ?? 0
+            let flag = acc.excludedFromTotal ? "（不计入汇总）" : ""
+            lines.append("  \(acc.name)：\(Money.yuan(cents)) 元\(flag)")
         }
         lines.append("")
-        lines.append("全量合计：\(Money.yuan(grandTotal())) 元")
+        lines.append("最新总余额：\(Money.yuan(latestDayTotal())) 元")
         lines.append(sep)
 
         return lines.joined(separator: "\n")
