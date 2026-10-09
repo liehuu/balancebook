@@ -189,7 +189,7 @@ struct OverviewView: View {
                         Spacer()
                         Image(systemName: "chevron.right")
                             .font(.caption)
-                            .foregroundColor(.tertiary)
+                            .foregroundColor(Color.secondary.opacity(0.6))
                         Text("¥ \(Money.yuan(p.cents))")
                             .font(.system(.headline, design: .rounded))
                             .monospacedDigit()
