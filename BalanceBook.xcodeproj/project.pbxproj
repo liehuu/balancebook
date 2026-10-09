@@ -21,6 +21,7 @@
 		AA000000000000000000010C /* ShareSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA000000000000000000020C /* ShareSheet.swift */; };
 		AA000000000000000000010D /* DocumentPicker.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA000000000000000000020D /* DocumentPicker.swift */; };
 		AA000000000000000000010E /* ImportConfirmSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA000000000000000000020E /* ImportConfirmSheet.swift */; };
+		AA000000000000000000010F /* SecurityLockView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA000000000000000000020F /* SecurityLockView.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -39,6 +40,7 @@
 		AA000000000000000000020C /* ShareSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShareSheet.swift; sourceTree = "<group>"; };
 		AA000000000000000000020D /* DocumentPicker.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DocumentPicker.swift; sourceTree = "<group>"; };
 		AA000000000000000000020E /* ImportConfirmSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ImportConfirmSheet.swift; sourceTree = "<group>"; };
+		AA000000000000000000020F /* SecurityLockView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SecurityLockView.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -93,6 +95,7 @@
 				AA000000000000000000020C /* ShareSheet.swift */,
 				AA000000000000000000020D /* DocumentPicker.swift */,
 				AA000000000000000000020E /* ImportConfirmSheet.swift */,
+				AA000000000000000000020F /* SecurityLockView.swift */,
 			);
 			path = Views;
 			sourceTree = "<group>";
@@ -187,6 +190,7 @@
 				AA000000000000000000010C /* ShareSheet.swift in Sources */,
 				AA000000000000000000010D /* DocumentPicker.swift in Sources */,
 				AA000000000000000000010E /* ImportConfirmSheet.swift in Sources */,
+				AA000000000000000000010F /* SecurityLockView.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -317,6 +321,7 @@
 				DEVELOPMENT_TEAM = "";
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_NSFaceIDUsageDescription = "用于在打开 App 或从后台返回时验证您的身份，以保护余额隐私。";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
@@ -346,6 +351,7 @@
 				DEVELOPMENT_TEAM = "";
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_NSFaceIDUsageDescription = "用于在打开 App 或从后台返回时验证您的身份，以保护余额隐私。";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;

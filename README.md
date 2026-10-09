@@ -48,7 +48,7 @@ zsign -k 你的.p12 -m 描述文件.mobileprovision -p 密码 \
 
 ## 待办 / 可扩展
 
-- [ ] 密码锁 / Face ID
+- [x] 密码锁 / Face ID
 - [ ] 导入导出 CSV
 - [ ] 账户余额趋势图
 - [ ] iCloud 同步

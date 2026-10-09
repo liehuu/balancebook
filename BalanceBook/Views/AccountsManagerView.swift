@@ -3,9 +3,11 @@ import SwiftUI
 /// 账户管理页：增删改名、改色、拖动排序、设置是否参与汇总
 struct AccountsManagerView: View {
     @EnvironmentObject var store: Store
+    @Environment(\.dismiss) private var dismiss
     @State private var showAdd = false
     @State private var editingAccount: Account?
     @AppStorage("showOnlyAccountsWithBalance") private var onlyWithBalance = false
+    @AppStorage("enableFaceIDLock") private var enableFaceIDLock = false
 
     private let palette = ["#E4572E", "#2E9E5B", "#1677FF", "#8A6D3B", "#9C27B0", "#0097A7", "#D81B60", "#5D4037"]
 
@@ -18,6 +20,20 @@ struct AccountsManagerView: View {
                     }
                 } footer: {
                     Text("开启后，首页只显示当天有余额（非 0）的账户，无余额账户隐藏")
+                }
+
+                Section {
+                    Toggle(isOn: $enableFaceIDLock) {
+                        Label("Face ID 锁屏", systemImage: "faceid")
+                    }
+                } footer: {
+                    Text("开启后，打开 App 或从后台返回时，需要用 Face ID / Touch ID 验证才能查看余额。关闭则直接进入。")
+                }
+                .onChange(of: enableFaceIDLock) { newValue in
+                    // 打开开关时立即收起本页并上锁；关闭开关则直接解锁进入。
+                    if newValue {
+                        dismiss()
+                    }
                 }
 
                 Section {
