@@ -55,12 +55,17 @@ struct OverviewView: View {
             Text("最新总余额")
                 .font(.subheadline)
                 .foregroundColor(.secondary)
-            Text("¥ \(Money.yuan(store.grandTotal()))")
+            Text("¥ \(Money.yuan(store.latestDayTotal()))")
                 .font(.system(size: 36, weight: .bold, design: .rounded))
                 .monospacedDigit()
-            Text("共 \(points.count) 天记录")
-                .font(.caption)
-                .foregroundColor(.secondary)
+            HStack(spacing: 4) {
+                if let d = store.latestRecordedDate() {
+                    Text("截至 \(shortDate(d))")
+                }
+                Text("· 共 \(points.count) 天记录")
+            }
+            .font(.caption)
+            .foregroundColor(.secondary)
         }
         .frame(maxWidth: .infinity)
         .padding(.vertical, 24)

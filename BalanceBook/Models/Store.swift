@@ -250,6 +250,21 @@ final class Store: ObservableObject {
         }
     }
 
+    /// 最近一个记账日当天的总余额（分）。无记录返回 0。
+    /// 与 grandTotal（各账户最新值求和，可能是净资产/负数）不同，
+    /// 这里取「金额最近的某一天」那一整天的余额汇总，贴合「最新总余额」字面含义。
+    func latestDayTotal() -> Int64 {
+        guard let latestDate = recordedDatesAscending().last else { return 0 }
+        let key = BalanceEntry.key(for: latestDate)
+        guard let idx = entries.firstIndex(where: { $0.dateKey == key }) else { return 0 }
+        return total(centsByAccount: entries[idx].balances)
+    }
+
+    /// 最近一个记账日（无记录返回 nil），供总览页展示「截至哪天」
+    func latestRecordedDate() -> Date? {
+        recordedDatesAscending().last
+    }
+
     /// 生成可导出的纯文本账本（按日期升序，含各账户与每日合计、各账户最新余额与全量合计）
     func exportText() -> String {
         var lines: [String] = []
