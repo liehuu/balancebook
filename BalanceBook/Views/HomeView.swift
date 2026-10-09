@@ -305,7 +305,12 @@ struct HomeView: View {
         }
         importAccounts = preview.accounts
         importEntries = preview.entries
-        showImportConfirm = true
+        // 先关闭文件选择器 sheet，等其完全消失后再呈现确认页，
+        // 避免两个 sheet 竞争导致确认页首次渲染读到空数组（0/0）。
+        showImport = false
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) {
+            showImportConfirm = true
+        }
     }
 }
 
