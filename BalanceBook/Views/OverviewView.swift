@@ -184,26 +184,24 @@ struct OverviewView: View {
                     onPick?(p.date)
                     dismiss()
                 } label: {
-                    HStack(alignment: .top, spacing: 10) {
-                        VStack(alignment: .leading, spacing: 4) {
+                    VStack(alignment: .leading, spacing: 6) {
+                        HStack {
                             Text(dayText(p.date))
                                 .font(.body)
-                            if !note.isEmpty {
-                                Text(note)
-                                    .font(.footnote)
-                                    .foregroundColor(.orange)
-                                    .lineLimit(2)
-                                    .multilineTextAlignment(.leading)
-                            }
+                            Spacer()
+                            Image(systemName: "chevron.right")
+                                .font(.caption)
+                                .foregroundColor(Color.secondary.opacity(0.6))
+                            Text("¥ \(Money.yuan(p.cents))")
+                                .font(.system(.headline, design: .rounded))
+                                .monospacedDigit()
                         }
-                        Spacer()
-                        Image(systemName: "chevron.right")
-                            .font(.caption)
-                            .foregroundColor(Color.secondary.opacity(0.6))
-                            .padding(.top, 4)
-                        Text("¥ \(Money.yuan(p.cents))")
-                            .font(.system(.headline, design: .rounded))
-                            .monospacedDigit()
+                        if !note.isEmpty {
+                            Text(note)
+                                .font(.caption2)
+                                .foregroundColor(.orange)
+                                .frame(maxWidth: .infinity, alignment: .leading)
+                        }
                     }
                     .padding(14)
                     .background(Color(.secondarySystemGroupedBackground))
@@ -217,7 +215,7 @@ struct OverviewView: View {
 
     private func dayText(_ date: Date) -> String {
         let f = DateFormatter()
-        f.dateFormat = "yyyy年M月d日 EEEE"
+        f.dateFormat = "yyyy年M月d日"
         f.locale = Locale(identifier: "zh_CN")
         return f.string(from: date)
     }
