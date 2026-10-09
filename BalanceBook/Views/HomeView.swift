@@ -113,7 +113,7 @@ struct HomeView: View {
                     ShareSheet(items: [url])
                 }
             }
-            .fileImporter(isPresented: $showImport, allowedContentTypes: [.json, .plainText, .text]) { result in
+            .fileImporter(isPresented: $showImport, allowedContentTypes: [.item]) { result in
                 handleImportResult(result)
             }
             .sheet(item: $importPreview) { preview in
