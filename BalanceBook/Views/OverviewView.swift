@@ -11,6 +11,8 @@ struct DayPoint: Identifiable, Hashable {
 struct OverviewView: View {
     @EnvironmentObject var store: Store
     @Environment(\.dismiss) private var dismiss
+    /// 点击明细某天后的回调（返回首页并跳转到那天）
+    var onPick: ((Date) -> Void)? = nil
 
     /// 按日期升序的点列
     private var points: [DayPoint] {
@@ -168,20 +170,35 @@ struct OverviewView: View {
 
     private var detailList: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text("按日明细")
-                .font(.headline)
+            HStack {
+                Text("按日明细")
+                    .font(.headline)
+                Spacer()
+                Text("点击可跳转")
+                    .font(.caption2)
+                    .foregroundColor(.secondary)
+            }
             ForEach(descending) { p in
-                HStack {
-                    Text(dayText(p.date))
-                        .font(.body)
-                    Spacer()
-                    Text("¥ \(Money.yuan(p.cents))")
-                        .font(.system(.headline, design: .rounded))
-                        .monospacedDigit()
+                Button {
+                    onPick?(p.date)
+                    dismiss()
+                } label: {
+                    HStack {
+                        Text(dayText(p.date))
+                            .font(.body)
+                        Spacer()
+                        Image(systemName: "chevron.right")
+                            .font(.caption)
+                            .foregroundColor(.tertiary)
+                        Text("¥ \(Money.yuan(p.cents))")
+                            .font(.system(.headline, design: .rounded))
+                            .monospacedDigit()
+                    }
+                    .padding(14)
+                    .background(Color(.secondarySystemGroupedBackground))
+                    .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
                 }
-                .padding(14)
-                .background(Color(.secondarySystemGroupedBackground))
-                .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+                .buttonStyle(.plain)
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)

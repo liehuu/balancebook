@@ -104,8 +104,10 @@ struct HomeView: View {
                 .environmentObject(store)
             }
             .sheet(isPresented: $showOverviewSheet) {
-                OverviewView()
-                    .environmentObject(store)
+                OverviewView(onPick: { date in
+                    selectedDate = date
+                })
+                .environmentObject(store)
             }
             .sheet(isPresented: $showExport) {
                 if let url = exportURL {
