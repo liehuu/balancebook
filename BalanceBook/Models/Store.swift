@@ -127,12 +127,20 @@ final class Store: ObservableObject {
         return entries.contains { $0.dateKey == key }
     }
 
-    /// 设置某天某账户的余额（分为单位）
+    /// 设置某天某账户的余额（分为单位）。金额为 0 时移除该账户记录，避免产生 0 值冗余。
     func setBalance(accountID: UUID, cents: Int64, on date: Date) {
         let key = BalanceEntry.key(for: date)
         if let idx = entries.firstIndex(where: { $0.dateKey == key }) {
-            entries[idx].balances[accountID] = cents
-        } else {
+            if cents == 0 {
+                entries[idx].balances.removeValue(forKey: accountID)
+            } else {
+                entries[idx].balances[accountID] = cents
+            }
+            // 若设置后该天已无任何余额且无备注，则移除整条空记录
+            if entries[idx].balances.isEmpty && entries[idx].note.isEmpty {
+                entries.remove(at: idx)
+            }
+        } else if cents != 0 {
             var e = BalanceEntry(date: date)
             e.balances[accountID] = cents
             entries.append(e)
