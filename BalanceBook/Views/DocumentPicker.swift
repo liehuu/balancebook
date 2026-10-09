@@ -12,8 +12,8 @@ struct DocumentPicker: UIViewControllerRepresentable {
     }
 
     func makeUIViewController(context: Context) -> UIDocumentPickerViewController {
-        // 允许任意类型，避免 Windows 传来的备份文件因无明确 UTI 被置灰
-        let picker = UIDocumentPickerViewController(forOpeningContentTypes: [.item], asCopy: true)
+        // 只允许 JSON 备份文件，方便快速定位（备份文件扩展名固定为 .json）
+        let picker = UIDocumentPickerViewController(forOpeningContentTypes: [.json], asCopy: true)
         picker.delegate = context.coordinator
         picker.allowsMultipleSelection = false
         return picker
