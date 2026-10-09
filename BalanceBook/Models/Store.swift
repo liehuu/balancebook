@@ -147,6 +147,43 @@ final class Store: ObservableObject {
         save()
     }
 
+    /// 设置某天的备注说明（若备注为空且该天无任何余额，则删除整条空记录）
+    func setNote(_ note: String, on date: Date) {
+        let key = BalanceEntry.key(for: date)
+        let trimmed = note.trimmingCharacters(in: .whitespacesAndNewlines)
+        if let idx = entries.firstIndex(where: { $0.dateKey == key }) {
+            entries[idx].note = trimmed
+            // 备注和余额都为空时，移除这条无意义的空记录
+            if trimmed.isEmpty && entries[idx].balances.isEmpty {
+                entries.remove(at: idx)
+            }
+        } else if !trimmed.isEmpty {
+            var e = BalanceEntry(date: date)
+            e.note = trimmed
+            entries.append(e)
+        }
+        save()
+    }
+
+    /// 升序的所有有记录日期
+    func recordedDatesAscending() -> [Date] {
+        recordedDates().sorted(by: { $0 < $1 })
+    }
+
+    /// 在给定日期之前，最近的一个「有数据」的日期（不含当天），无则 nil
+    func previousRecordedDate(before date: Date) -> Date? {
+        recordedDatesAscending()
+            .filter { $0 < date }
+            .last
+    }
+
+    /// 在给定日期之后，最近的一个「有数据」的日期（不含当天），无则 nil
+    func nextRecordedDate(after date: Date) -> Date? {
+        recordedDatesAscending()
+            .filter { $0 > date }
+            .first
+    }
+
     /// 复制某天的全部余额明细到另一天。
     /// 合并语义：源日期有的账户以源值为准覆盖；目标日期原本有但源没有的账户保留。
     func copyEntry(from source: Date, to target: Date) {
@@ -237,6 +274,10 @@ final class Store: ObservableObject {
                 }
             }
             lines.append("  当日合计：\(Money.yuan(total(centsByAccount: e.balances))) 元")
+            let note = e.note.trimmingCharacters(in: .whitespacesAndNewlines)
+            if !note.isEmpty {
+                lines.append("  备注：\(note)")
+            }
         }
 
         lines.append("")

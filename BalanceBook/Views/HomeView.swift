@@ -32,6 +32,7 @@ struct HomeView: View {
                 VStack(spacing: 8) {
                     datePicker
                     totalCard
+                    noteCard
                     accountList
                     entryButton
                 }
@@ -39,6 +40,23 @@ struct HomeView: View {
                 .padding(.bottom, 12)
             }
             .background(Color(.systemGroupedBackground))
+            .simultaneousGesture(
+                DragGesture(minimumDistance: 30)
+                    .onEnded { value in
+                        let dx = value.translation.width
+                        if dx < -60 {
+                            // 左滑 → 下一天（历史上有数据的）
+                            if let next = store.nextRecordedDate(after: selectedDate) {
+                                selectedDate = next
+                            }
+                        } else if dx > 60 {
+                            // 右滑 → 上一天
+                            if let prev = store.previousRecordedDate(before: selectedDate) {
+                                selectedDate = prev
+                            }
+                        }
+                    }
+            )
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItemGroup(placement: .topBarLeading) {
@@ -169,6 +187,26 @@ struct HomeView: View {
             )
         )
         .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+    }
+
+    @ViewBuilder
+    private var noteCard: some View {
+        let note = todayEntry.note.trimmingCharacters(in: .whitespacesAndNewlines)
+        if !note.isEmpty {
+            HStack(alignment: .top, spacing: 8) {
+                Image(systemName: "square.and.pencil")
+                    .font(.footnote)
+                    .foregroundColor(.orange)
+                    .padding(.top, 1)
+                Text(note)
+                    .font(.footnote)
+                    .foregroundColor(.primary)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+            }
+            .padding(12)
+            .background(Color.orange.opacity(0.10))
+            .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+        }
     }
 
     private var accountList: some View {

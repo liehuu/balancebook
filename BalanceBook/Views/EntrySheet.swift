@@ -9,6 +9,7 @@ struct EntrySheet: View {
 
     @State private var textByAccount: [UUID: String] = [:]
     @State private var negativeByAccount: [UUID: Bool] = [:]
+    @State private var note: String = ""
     @State private var initialized = false
 
     private var sortedAccounts: [Account] {
@@ -79,6 +80,15 @@ struct EntrySheet: View {
                             .foregroundColor(totalCents < 0 ? .red : .primary)
                     }
                 }
+
+                Section {
+                    TextField("备注说明（可选），如：发了年终奖、理财到期…", text: $note, axis: .vertical)
+                        .lineLimit(1...4)
+                } header: {
+                    Text("备注说明")
+                } footer: {
+                    Text("记录当天余额变动的原因，首页会显示")
+                }
             }
             .navigationTitle(dateTitle)
             .navigationBarTitleDisplayMode(.inline)
@@ -133,6 +143,7 @@ struct EntrySheet: View {
         guard !initialized else { return }
         initialized = true
         let entry = store.entry(on: date)
+        note = entry.note
         for acc in sortedAccounts {
             if let cents = entry.balances[acc.id], cents != 0 {
                 negativeByAccount[acc.id] = cents < 0
@@ -146,5 +157,6 @@ struct EntrySheet: View {
             let c = cents(for: acc.id)
             store.setBalance(accountID: acc.id, cents: c, on: date)
         }
+        store.setNote(note, on: date)
     }
 }
