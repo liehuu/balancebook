@@ -146,11 +146,10 @@ struct HomeView: View {
                     .background(Color(.secondarySystemBackground))
                     .clipShape(Circle())
             }
-            Spacer()
             DatePicker("", selection: $selectedDate, displayedComponents: .date)
                 .labelsHidden()
                 .scaleEffect(0.9)
-            Spacer()
+                .frame(maxWidth: .infinity)
             if !Calendar.current.isDateInToday(selectedDate) {
                 Button {
                     selectedDate = Date()
@@ -158,6 +157,8 @@ struct HomeView: View {
                     Text("今天")
                         .font(.footnote.weight(.semibold))
                         .foregroundColor(.white)
+                        .lineLimit(1)
+                        .fixedSize(horizontal: true, vertical: false)
                         .padding(.horizontal, 10)
                         .padding(.vertical, 5)
                         .background(Color.accentColor)
