@@ -179,17 +179,28 @@ struct OverviewView: View {
                     .foregroundColor(.secondary)
             }
             ForEach(descending) { p in
+                let note = store.entry(on: p.date).note.trimmingCharacters(in: .whitespacesAndNewlines)
                 Button {
                     onPick?(p.date)
                     dismiss()
                 } label: {
-                    HStack {
-                        Text(dayText(p.date))
-                            .font(.body)
+                    HStack(alignment: .top, spacing: 10) {
+                        VStack(alignment: .leading, spacing: 4) {
+                            Text(dayText(p.date))
+                                .font(.body)
+                            if !note.isEmpty {
+                                Text(note)
+                                    .font(.footnote)
+                                    .foregroundColor(.orange)
+                                    .lineLimit(2)
+                                    .multilineTextAlignment(.leading)
+                            }
+                        }
                         Spacer()
                         Image(systemName: "chevron.right")
                             .font(.caption)
                             .foregroundColor(Color.secondary.opacity(0.6))
+                            .padding(.top, 4)
                         Text("¥ \(Money.yuan(p.cents))")
                             .font(.system(.headline, design: .rounded))
                             .monospacedDigit()
