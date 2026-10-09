@@ -1,5 +1,4 @@
 import SwiftUI
-import UniformTypeIdentifiers
 
 /// 总览页：顶部日期切换 + 总余额大数字 + 账户卡片列表 + 录入/总览/导出入口
 struct HomeView: View {
@@ -113,8 +112,8 @@ struct HomeView: View {
                     ShareSheet(items: [url])
                 }
             }
-            .fileImporter(isPresented: $showImport, allowedContentTypes: [.item]) { result in
-                handleImportResult(result)
+            .sheet(isPresented: $showImport) {
+                DocumentPicker(onPick: handleImportedFile)
             }
             .sheet(item: $importPreview) { preview in
                 ImportConfirmSheet(accounts: preview.accounts, entries: preview.entries)
@@ -293,15 +292,6 @@ struct HomeView: View {
         showImport = true
     }
 
-    private func handleImportResult(_ result: Result<URL, Error>) {
-        switch result {
-        case .success(let url):
-            handleImportedFile(url)
-        case .failure:
-            break   // 用户取消选择，无需提示
-        }
-    }
-
     private func handleImportedFile(_ url: URL) {
         _ = url.startAccessingSecurityScopedResource()
         defer { url.stopAccessingSecurityScopedResource() }
@@ -311,7 +301,13 @@ struct HomeView: View {
             importError = true
             return
         }
-        importPreview = ImportPreview(accounts: preview.accounts, entries: preview.entries)
+        // 数据已完整封装进 item（.sheet(item:) 以闭包参数传入，不依赖外部 @State 提交时机）。
+        let p = ImportPreview(accounts: preview.accounts, entries: preview.entries)
+        // 先关闭文件选择器，等其过渡完成再呈现确认页，避免两个 sheet 同时竞争。
+        showImport = false
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) {
+            importPreview = p
+        }
     }
 }
 
