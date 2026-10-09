@@ -153,6 +153,19 @@ struct HomeView: View {
                 .labelsHidden()
                 .scaleEffect(0.9)
             Spacer()
+            if !Calendar.current.isDateInToday(selectedDate) {
+                Button {
+                    selectedDate = Date()
+                } label: {
+                    Text("今天")
+                        .font(.footnote.weight(.semibold))
+                        .foregroundColor(.white)
+                        .padding(.horizontal, 10)
+                        .padding(.vertical, 5)
+                        .background(Color.accentColor)
+                        .clipShape(Capsule())
+                }
+            }
             Button {
                 selectedDate = Calendar.current.date(byAdding: .day, value: 1, to: selectedDate) ?? selectedDate
             } label: {
