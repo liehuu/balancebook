@@ -3,11 +3,10 @@ import LocalAuthentication
 
 /// Face ID / Touch ID 锁屏覆盖层。
 /// 覆盖在 HomeView 之上，生物识别验证通过后回调 onUnlock 解除锁定。
-/// 同时监听 scenePhase：从后台回到前台时会再次验证。
+/// 只在 App 启动/重新打开时验证一次；切后台再回来不重复验证。
 struct FaceIDLockView: View {
     var onUnlock: () -> Void
 
-    @Environment(\.scenePhase) private var scenePhase
     @State private var biometryIcon = "faceid"   // 展示用的 SF Symbol
     @State private var biometryName = "Face ID"
     @State private var errorMessage: String?
@@ -49,12 +48,6 @@ struct FaceIDLockView: View {
         .onAppear {
             configureBiometry()
             maybeAuthenticate()
-        }
-        .onChange(of: scenePhase) { phase in
-            // 回到前台时若仍锁定，则重新验证（切后台期间会重新上锁）
-            if phase == .active {
-                maybeAuthenticate()
-            }
         }
     }
 
