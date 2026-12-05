@@ -7,13 +7,13 @@ on:
 
 jobs:
   build:
-    runs-on: macos-14
+    runs-on: macos-latest
     steps:
       - name: 检出代码
         uses: actions/checkout@v4
 
-      - name: 选择 Xcode
-        run: sudo xcode-select -s /Applications/Xcode_15.2.app/Contents/Developer
+      - name: 显示 Xcode 版本
+        run: xcodebuild -version
 
       - name: 安装 xcpretty
         run: gem install xcpretty --no-document
